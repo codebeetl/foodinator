@@ -173,7 +173,7 @@ new image is only published when a GitHub Release is cut, not on every push to
 two containers:
 
 - `app` - the web UI, published on host port `8080`.
-- `db` - Postgres 16, **not** published to the host - only reachable from `app` over
+- `foodinator-db` - Postgres 16, **not** published to the host - only reachable from `app` over
   the Compose-managed internal network.
 
 Both services have `restart: unless-stopped`, so they come back up automatically
@@ -210,7 +210,7 @@ docker run --rm -v foodinator_db-data:/data -v "$(pwd)":/backup alpine \
 
 If you'd rather have the database files land directly on an OMV share (for the
 NAS's own backup/snapshot tooling to pick up) instead of inside a Docker-managed
-volume, change the `db` service's volume in `docker-compose.yml` from
+volume, change the `foodinator-db` service's volume in `docker-compose.yml` from
 `db-data:/var/lib/postgresql/data` to a bind mount, e.g.
 `/srv/dev-disk-by-uuid-<your-uuid>/appdata/foodinator/pgdata:/var/lib/postgresql/data`.
 
@@ -231,7 +231,7 @@ Release has been cut - see step 3 above).
 
 Only port `8080` (the `app` service) needs to be reachable from wherever you use the
 admin UI - open that on the OMV host's firewall if you access it from another
-machine on the LAN. The `db` service publishes no host port at all. `HA_URL` must be
+machine on the LAN. The `foodinator-db` service publishes no host port at all. `HA_URL` must be
 reachable from the OMV host's Docker network - typically the same LAN your Home
 Assistant instance is on.
 
@@ -240,9 +240,9 @@ Assistant instance is on.
 No local Rust toolchain is assumed - build and test through Docker:
 
 ```bash
-docker compose up -d db   # start just Postgres
-cargo build               # if you do have a local Rust toolchain
-cargo test                 # requires DATABASE_URL pointing at a reachable Postgres
+docker compose up -d foodinator-db   # start just Postgres
+cargo build                          # if you do have a local Rust toolchain
+cargo test                           # requires DATABASE_URL pointing at a reachable Postgres
 ```
 
 Or entirely through the container image:

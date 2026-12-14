@@ -8,13 +8,13 @@ Home Assistant API workaround live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 
 Don't assume a local Rust toolchain is available. If one isn't, run everything
 through a `rust:1-slim-bookworm` container with cached volumes so repeated invocations stay
-fast (requires `docker compose up -d db` first, so the `db` hostname resolves on
+fast (requires `docker compose up -d foodinator-db` first, so the `foodinator-db` hostname resolves on
 that network):
 
 ```bash
 docker run --rm \
   --network foodinator_default \
-  -e DATABASE_URL=postgres://foodinator:foodinator@db:5432/foodinator \
+  -e DATABASE_URL=postgres://foodinator:foodinator@foodinator-db:5432/foodinator \
   -v "$(pwd)":/app -w /app \
   -v foodinator-cargo-home:/usr/local/cargo \
   -v foodinator-rustup-home:/usr/local/rustup \
@@ -32,7 +32,7 @@ invent stricter ones:
 | Format | `cargo fmt --check` |
 | Lint | `SQLX_OFFLINE=true cargo clippy --all-targets -- -D warnings` |
 | Build | `SQLX_OFFLINE=true cargo build --release` |
-| sqlx query cache | `cargo sqlx prepare --check --database-url postgresql://foodinator:foodinator@db:5432/foodinator` |
+| sqlx query cache | `cargo sqlx prepare --check --database-url postgresql://foodinator:foodinator@foodinator-db:5432/foodinator` |
 | Tests | `cargo test` |
 | JS tests | `npm test` |
 
@@ -61,8 +61,8 @@ The offline cache in `.sqlx/` (committed to git) goes stale. Apply migrations to
 live, reachable Postgres, then regenerate and commit the new `.sqlx/*.json` files:
 
 ```bash
-sqlx migrate run --source ./migrations --database-url postgresql://foodinator:foodinator@db:5432/foodinator
-cargo sqlx prepare --database-url postgresql://foodinator:foodinator@db:5432/foodinator
+sqlx migrate run --source ./migrations --database-url postgresql://foodinator:foodinator@foodinator-db:5432/foodinator
+cargo sqlx prepare --database-url postgresql://foodinator:foodinator@foodinator-db:5432/foodinator
 ```
 
 Skipping this passes a local `cargo test` (which doesn't set `SQLX_OFFLINE`) but
