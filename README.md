@@ -167,10 +167,10 @@ docker compose up -d
 ```
 
 This pulls the prebuilt image published to GHCR by
-`.github/workflows/docker-publish.yml` - note that a
-new image is only published when a GitHub Release is cut, not on every push to
-`main`, so "deploy the latest code" means cutting a release first. It starts
-two containers:
+`.github/workflows/release.yml` - note that a new image is only published when a
+push to `main` bumps the version in `Cargo.toml` and CI passes, not on every push,
+so "deploy the latest code" means releasing a new version first (see
+[AGENTS.md](AGENTS.md#releasing)). It starts two containers:
 
 - `app` - the web UI, published on host port `8080`.
 - `foodinator-db` - Postgres 16, **not** published to the host - only reachable from `app` over
