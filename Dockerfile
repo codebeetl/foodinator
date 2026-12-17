@@ -15,12 +15,14 @@ RUN cargo build --release \
        target/release/deps/libfoodinator-* \
        target/release/foodinator
 
-# Source layer: only this recompiles on a normal code change.
+# Source layer: only this recompiles on a normal code change. The touch
+# marks the sources as newer than the dependency layer's placeholder build.
 COPY .sqlx ./.sqlx
 COPY src ./src
 COPY migrations ./migrations
 COPY templates ./templates
-RUN cargo build --release
+RUN touch src/main.rs src/lib.rs \
+    && cargo build --release
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
